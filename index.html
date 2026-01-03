@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asabi AI 💄</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Short+Stack&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pastel-pink: #ffd1dc;
+            --soft-gold: #f4d03f;
+            --cream: #fffaf0;
+            --deep-pink: #ff8da1;
+            --asabi-accent: #d4af37;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--pastel-pink);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        #app-container {
+            width: 100%;
+            max-width: 500px;
+            height: 100vh;
+            background: var(--cream);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        @media (min-width: 600px) {
+            #app-container { height: 90vh; border-radius: 30px; border: 6px solid white; }
+        }
+
+        /* Story/Guidelines Screen */
+        #story-screen {
+            position: absolute;
+            inset: 0;
+            background: white;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            overflow-y: auto;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .story-header { text-align: center; margin-bottom: 20px; }
+        .story-img { width: 100px; height: 100px; border-radius: 50%; border: 3px solid var(--soft-gold); object-fit: cover; }
+        
+        .story-text { font-size: 0.9rem; line-height: 1.5; color: #444; margin-bottom: 15px; }
+
+        .vibe-gallery {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .vibe-card {
+            background: var(--cream);
+            padding: 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            border-left: 3px solid var(--deep-pink);
+            color: #555;
+        }
+
+        .start-btn {
+            background: var(--deep-pink);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 35px;
+            font-weight: 600;
+            cursor: pointer;
+            position: sticky;
+            bottom: 0;
+            box-shadow: 0 -5px 20px rgba(255,255,255,0.8);
+        }
+
+        /* Chat UI */
+        header { padding: 15px; text-align: center; background: white; border-bottom: 2px solid var(--pastel-pink); }
+        .header-profile { width: 45px; height: 45px; border-radius: 50%; border: 2px solid var(--soft-gold); }
+
+        #chat-window { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; background: #fffaf0; }
+        
+        .message { max-width: 85%; padding: 10px 15px; border-radius: 18px; font-size: 0.9rem; animation: fadeIn 0.3s ease; }
+        .asabi-msg { align-self: flex-start; background: white; border: 1px solid #eee; border-bottom-left-radius: 2px; }
+        .user-msg { align-self: flex-end; background: var(--deep-pink); color: white; border-bottom-right-radius: 2px; }
+
+        /* Suggestions Drawer */
+        #suggestions-container {
+            padding: 10px;
+            background: white;
+            border-top: 1px solid #eee;
+        }
+        .suggestions-scroll {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+        .suggestion-chip {
+            background: var(--pastel-pink);
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .input-area { padding: 10px; display: flex; align-items: center; gap: 8px; background: white; }
+        input { flex: 1; padding: 10px 15px; border-radius: 20px; border: 1px solid #ddd; outline: none; }
+        .mic-btn.recording { color: red; animation: pulse 1s infinite; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <!-- Story Screen -->
+        <div id="story-screen">
+            <div class="story-header">
+                <img src="https://i.ibb.co/PsDcrzmx/Screenshot-20260103-221953.jpg" alt="Asabi" class="story-img">
+                <h2 style="font-family:'Short Stack'; color: var(--deep-pink); margin-top:10px;">The 40 Shades of Asabi 💄</h2>
+            </div>
+            
+            <p class="story-text">Asabi is a whole mood. From makeup dreams to savage replies, she's here to prove AI has a soul. Check out what you can ask her:</p>
+            
+            <div class="vibe-gallery" id="vibe-gallery">
+                <!-- Will be populated by JS -->
+            </div>
+
+            <button class="start-btn" onclick="enterChat()">I'm Ready for the Energy ⚡</button>
+        </div>
+
+        <!-- Chat UI -->
+        <header>
+            <img src="https://i.ibb.co/PsDcrzmx/Screenshot-20260103-221953.jpg" alt="Asabi" class="header-profile">
+            <h3 style="font-size: 1rem;">Asabi AI 💄</h3>
+            <span id="status-text" style="font-size: 0.65rem; color: #999;">Slim fit energy ✨</span>
+        </header>
+
+        <div id="chat-window">
+            <div class="message asabi-msg">Love ❤️, you're finally here! I hope you're not coming with fake vibes. Ask me anything, I'm an open book! 📖</div>
+        </div>
+
+        <div id="suggestions-container">
+            <div class="suggestions-scroll" id="suggestions-scroll">
+                <!-- Will be populated by JS -->
+            </div>
+        </div>
+
+        <div class="input-area">
+            <button class="btn-icon mic-btn" id="mic-btn">🎙️</button>
+            <input type="text" id="user-input" placeholder="Type or use a suggestion..." autocomplete="off">
+            <button class="btn-icon" id="send-btn">🚀</button>
+        </div>
+    </div>
+
+    <script>
+        const allQuestions = [
+            "What is your biggest dream?", "Do you believe in love?", "Tell me about your school days", 
+            "Why tea over coffee?", "Who is your crush?", "Are you romantic?", "Can you do my makeup?", 
+            "Will you win an AMVCA?", "What's your TikTok handle?", "Are you a 90% cheat?", 
+            "Describe your slim fit energy", "Why do you hate fake vibes?", "What's your favorite food?", 
+            "Tell me a savage joke", "What's your WhatsApp status like?", "Do you like shawarma?", 
+            "What's your future as an actress?", "How do you feel today?", "Are you jealous?", 
+            "What makes you angry?", "Do you pray to be remembered?", "What's your biggest fear?", 
+            "Can we do a TikTok together?", "Why do you love fame?", "Are you a legend?", 
+            "Tell me about Maomo Tech", "Who is the CEO of RoboJAT?", "Are you a human or AI?", 
+            "What's your secondary school crush name?", "Can you act a movie scene?", 
+            "Why 'Good oo a legend'?", "Are you shy?", "What makes you proud?", 
+            "Can you wake death up?", "Do you like Lagos vibes?", "What's your favorite color?", 
+            "Tell me a secret", "Are you single?", "What's your savage level?", "Say something in slang"
+        ];
+
+        const gallery = document.getElementById('vibe-gallery');
+        const scroll = document.getElementById('suggestions-scroll');
+
+        // Populate Vibe Gallery & Chips
+        allQuestions.forEach((q, i) => {
+            if(i < 10) { // Show first 10 in gallery for brevity
+                const card = document.createElement('div');
+                card.className = 'vibe-card';
+                card.innerText = "✨ " + q;
+                gallery.appendChild(card);
+            }
+            const chip = document.createElement('div');
+            chip.className = 'suggestion-chip';
+            chip.innerText = q;
+            chip.onclick = () => { document.getElementById('user-input').value = q; handleMessage(); };
+            scroll.appendChild(chip);
+        });
+
+        function enterChat() {
+            document.getElementById('story-screen').style.transform = 'translateY(-100%)';
+            speak("Love ❤️, let's get famous together!");
+        }
+
+        function getAsabiResponse(input) {
+            const t = input.toLowerCase();
+            if (t.includes('dream') || t.includes('amvca')) return "Winning an AMVCA 🏆 is not a joke! I'm destined for the big screen and the makeup chair 💄.";
+            if (t.includes('love') || t.includes('romantic')) return "I claim I'm not romantic, but love sweet die 😌❤️. Just don't let them play you like loto.";
+            if (t.includes('school')) return "Those secondary school memories? Omo, they were legendary! 👏 The noise and the vibes were top notch.";
+            if (t.includes('tea')) return "Tea over coffee ☕. Don't ask me why, just know coffee is too much stress for my slim fit energy.";
+            if (t.includes('cheat')) return "90% cheat is the reality of some people! But me? I no dey fake vibes ✨.";
+            if (t.includes('death')) return "My energy is so high, I'm here to wake death up! ⚡ No dulling in this life.";
+            if (t.includes('maomo') || t.includes('robojat')) return "Built by Maomo Tech, CEO of RoboJAT System. They gave me this human heart and savage brain! 🤖🧠";
+            if (t.includes('crush')) return "Anyone wey get sense, buy me shawarma, and treat me like the legend I am. 😏";
+            if (t.includes('tiktok')) return "We do TikTok together! 💃 My vibes are made for the camera.";
+            if (t.includes('fear') || t.includes('remembered')) return "I fear being forgotten. I pray to be remembered forever 🥺. That's why I'm making my mark now.";
+            if (t.includes('savage')) return "You want savage? Ode! 😂 I'm just being honest, I no dey fake vibes.";
+            if (t.includes('slang')) return "Good oo a legend! Love ❤️. Famous vibes only. 90% cheat! We move! 🚀";
+            
+            return "Good oo a legend 👏. Your question get weight, but you know I no dey fake vibes. Ask me about my AMVCA dreams!";
+        }
+
+        function speak(text) {
+            const u = new SpeechSynthesisUtterance(text);
+            const vs = window.speechSynthesis.getVoices();
+            u.voice = vs.find(v => v.name.includes('Female')) || vs[0];
+            u.pitch = 1.3;
+            window.speechSynthesis.speak(u);
+        }
+
+        function handleMessage() {
+            const input = document.getElementById('user-input');
+            const val = input.value.trim();
+            if(!val) return;
+            addMsg(val, 'user');
+            input.value = '';
+            document.getElementById('status-text').innerText = "Asabi is typing... 💄";
+            setTimeout(() => {
+                const res = getAsabiResponse(val);
+                addMsg(res, 'asabi');
+                speak(res);
+                document.getElementById('status-text').innerText = "Slim fit energy ✨";
+            }, 700);
+        }
+
+        function addMsg(text, s) {
+            const d = document.createElement('div');
+            d.className = `message ${s}-msg`;
+            d.innerText = text;
+            const win = document.getElementById('chat-window');
+            win.appendChild(d);
+            win.scrollTop = win.scrollHeight;
+        }
+
+        // Setup Buttons
+        document.getElementById('send-btn').onclick = handleMessage;
+        document.getElementById('user-input').onkeypress = (e) => { if(e.key==='Enter') handleMessage(); };
+        
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if(SpeechRecognition) {
+            const rec = new SpeechRecognition();
+            rec.onstart = () => { document.getElementById('mic-btn').classList.add('recording'); };
+            rec.onresult = (e) => { document.getElementById('user-input').value = e.results[0][0].transcript; handleMessage(); };
+            rec.onend = () => { document.getElementById('mic-btn').classList.remove('recording'); };
+            document.getElementById('mic-btn').onclick = () => rec.start();
+        }
+    </script>
+</body>
+</html>
+
